@@ -20,14 +20,6 @@ import (
 // @Failure      500  {object}  map[string]interface{}
 // @Router       /api/v1/account/{id} [get]
 func GetAccountByIdHandler(ctx *gin.Context) {
-	_, err := ctx.Cookie("session_id")
-	if err != nil {
-		ctx.JSON(http.StatusUnauthorized,
-			gin.H{"error": "Unauthorized"},
-		)
-		return
-	}
-
 	var req GetAccountByIdRequest
 	if err := ctx.ShouldBindUri(&req); err != nil {
 		ctx.JSON(http.StatusBadRequest,
@@ -68,14 +60,6 @@ func GetAccountByIdHandler(ctx *gin.Context) {
 // @Failure      500  {object}  map[string]interface{}
 // @Router       /api/v1/account/list [get]
 func GetAccountsListHandler(ctx *gin.Context) {
-	_, err := ctx.Cookie("session_id")
-	if err != nil {
-		ctx.JSON(http.StatusUnauthorized,
-			gin.H{"error": "Unauthorized"},
-		)
-		return
-	}
-
 	accounts, err := GetAccountList(ctx.Request.Context())
 
 	if err != nil {
@@ -110,14 +94,6 @@ func GetAccountsListHandler(ctx *gin.Context) {
 // @Failure      500      {object}  map[string]interface{}
 // @Router       /api/v1/account/{id} [patch]
 func UpdateAccountHandler(ctx *gin.Context) {
-	_, err := ctx.Cookie("session_id")
-	if err != nil {
-		ctx.JSON(http.StatusUnauthorized,
-			gin.H{"error": "Unauthorized"},
-		)
-		return
-	}
-
 	var uri UpdateAccountURI
 	if err := ctx.ShouldBindUri(&uri); err != nil {
 		ctx.JSON(http.StatusBadRequest,
@@ -169,14 +145,6 @@ func UpdateAccountHandler(ctx *gin.Context) {
 // @Failure      500      {object}  map[string]interface{}
 // @Router       /api/v1/account/{id} [delete]
 func DeleteAccountHandler(ctx *gin.Context) {
-	_, err := ctx.Cookie("session_id")
-	if err != nil {
-		ctx.JSON(http.StatusUnauthorized,
-			gin.H{"error": "Unauthorized"},
-		)
-		return
-	}
-
 	var req DeleteAccountByIdRequest
 	if err := ctx.ShouldBindUri(&req); err != nil {
 		ctx.JSON(http.StatusBadRequest,
@@ -216,14 +184,6 @@ func DeleteAccountHandler(ctx *gin.Context) {
 // @Failure      500      {object}  map[string]interface{}
 // @Router       /api/v1/account/restore/{id} [post]
 func RestoreAccountHandler(ctx *gin.Context) {
-	_, err := ctx.Cookie("session_id")
-	if err != nil {
-		ctx.JSON(http.StatusUnauthorized,
-			gin.H{"error": "Unauthorized"},
-		)
-		return
-	}
-
 	var req RestoreAccountByIdRequest
 	if err := ctx.ShouldBindUri(&req); err != nil {
 		ctx.JSON(http.StatusBadRequest,
