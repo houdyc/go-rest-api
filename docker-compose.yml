@@ -1,0 +1,78 @@
+services:
+  database:
+    container_name: rest-database
+    image: postgres:16.1-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: "YOUR-PASS"
+      POSTGRES_USER: "postgres"
+      POSTGRES_DB: "YOUR-DB-NAME"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d YOUR-DB-NAME"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    networks:
+      - rest
+  
+  redis:
+    container_name: rest-redis
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - ./redis.conf:/usr/local/etc/redis/redis.conf
+    command: redis-server --requirepass YOUR-PASS
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "YOUR-PASS", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    ports:
+      - "127.0.0.1:6380:6379"
+    networks:
+      - rest
+  
+  backend:
+    container_name: rest-backend
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migration:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      - rest
+
+  migration:
+    container_name: rest-migration
+    image: golang:1.25-alpine
+    working_dir: /app
+    restart: "no"
+    volumes:
+      - ./:/app
+    env_file:
+      - .env
+    depends_on:
+      database:
+        condition: service_healthy
+    entrypoint: ["go", "run", "./cmd/migration"]
+    command: ["up"]
+    networks:
+      - rest
+
+networks:
+  rest:
+    external: true
