@@ -37,7 +37,7 @@ func Load() *Config {
 		Port:         port,
 		DatabaseURL:  getEnv("DATABASE_URL", "postgres://user:pass@localhost:5432/go-auth?sslmode=disable"),
 		RedisURL:     getEnv("REDIS_URL", "redis://localhost:6379"),
-		JWT_SECRET:   getEnv("JWT_SECRET", "supersecretkey"),
+		JWT_SECRET:   getEnv("JWT_SECRET", ""),
 		FERNET_KEY:   getEnv("FERNET_KEY", ""),
 		Environment:  getEnv("ENV", "development"),
 		Debug:        getEnv("DEBUG", "false") == "true",

@@ -16,17 +16,11 @@ import (
 	"auth-module/pkg/config"
 	"auth-module/pkg/logger"
 
-	_ "auth-module/docs"
-
 	"github.com/gin-gonic/gin"
-	swaggerFiles "github.com/swaggo/files"
-	ginSwagger "github.com/swaggo/gin-swagger"
+	"github.com/oaswrap/spec/adapter/ginopenapi"
+	"github.com/oaswrap/spec/option"
 )
 
-// @title Auth Module API
-// @version 1.0
-// @description REST API for authentication module
-// @BasePath /
 func main() {
 	cfg := config.Load()
 
@@ -48,16 +42,19 @@ func main() {
 	app.Use(gin.Recovery())
 	app.Use(CORSMiddleware())
 
-	app.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+	r := ginopenapi.NewRouter(app,
+		option.WithTitle("Auth Module API"),
+		option.WithVersion("1.0.0"),
+		option.WithDescription("REST API for authentication, account management and role-based permissions"),
+		option.WithScalar(),
+	)
 
 	app.GET("/health", healthCheckHandler)
 
-	apiV1 := app.Group("/api/v1")
-	{
-		auth.AuthRouters(apiV1)
-		account.AccountRouters(apiV1)
-		permission.PermissionRouters(apiV1)
-	}
+	apiV1 := r.Group("/api/v1")
+	auth.AuthRouters(apiV1)
+	account.AccountRouters(apiV1)
+	permission.PermissionRouters(apiV1)
 
 	srv := &http.Server{
 		Addr:         cfg.Port,

@@ -2,6 +2,14 @@ package permission
 
 import "time"
 
+type RoleIDRequest struct {
+	ID string `uri:"id"`
+}
+
+type UserIDRequest struct {
+	ID string `uri:"id"`
+}
+
 type RolePermissionInfo struct {
 	ID        int       `json:"id"`
 	RoleID    int       `json:"role_id"`
@@ -12,9 +20,9 @@ type RolePermissionInfo struct {
 }
 
 type SetRolePermissionRequest struct {
-	RoleID    int    	`json:"role_id" binding:"required"`
-	ServiceID string 	`json:"service_id" binding:"required"`
-	Mask      int64  	`json:"mask"`
+	RoleID    int    `json:"role_id" binding:"required"`
+	ServiceID string `json:"service_id" binding:"required"`
+	Mask      int64  `json:"mask"`
 }
 
 type UserPermissionInfo struct {
@@ -28,8 +36,8 @@ type UserPermissionInfo struct {
 }
 
 type SetUserPermissionRequest struct {
-	UserID    int    	`json:"user_id" binding:"required"`
-	ServiceID string 	`json:"service_id" binding:"required"`
-	Exception *int64 	`json:"exception,omitempty"`
-	Exclusion *int64 	`json:"exclusion,omitempty"`
+	UserID    int    `json:"user_id" binding:"required"`
+	ServiceID string `json:"service_id" binding:"required"`
+	Exception *int64 `json:"exception,omitempty"`
+	Exclusion *int64 `json:"exclusion,omitempty"`
 }
